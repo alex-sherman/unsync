@@ -143,3 +143,22 @@ class NestedDecoratorTests(TestCase):
         instance = Class()
         assert instance.wrapped_func.__name__ == "wrapped_func"
         assert instance.wrapped_func.attr == "faff"
+
+    def test_class_attribute_access_returns_descriptor(self):
+        class Class:
+            def __init__(self, value):
+                self.value = value
+
+            @unsync
+            async def async_method(self):
+                return self.value
+
+            @unsync
+            def sync_method(self):
+                return self.value * 2
+
+        self.assertIsInstance(Class.async_method, unsync)
+        self.assertIsInstance(Class.sync_method, unsync)
+        instance = Class(21)
+        self.assertEqual(Class.async_method(instance).result(), 21)
+        self.assertEqual(Class.sync_method(instance).result(), 42)

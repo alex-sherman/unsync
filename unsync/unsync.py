@@ -81,6 +81,9 @@ class unsync(object, metaclass=unsync_meta):
         return Unfuture(future)
 
     def __get__(self, instance, owner):
+        if instance is None:
+            return self
+
         def _call(*args, **kwargs):
             return self(instance, *args, **kwargs)
 
